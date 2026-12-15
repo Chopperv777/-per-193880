@@ -58,7 +58,7 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:16px 4px}
  <div class="stage" id="stage">BOSS STAGE 01</div>
  <div class="boss-sprite"><div class="monster" id="monster">👹</div></div>
  <div class="boss-name" id="bossName">GOBLIN KING</div>
- <div class="hp-row"><b>♥ BOSS HP</b><b id="hpText">20 / 20</b></div>
+ <div class="hp-row"><b>♥ BOSS HP</b><b id="hpText">100 / 100</b></div>
  <div class="bar"><span id="hpBar"></span></div>
  <div class="notice" id="notice" aria-live="polite">วิดพื้นเพื่อเริ่มการต่อสู้!</div>
 </section>
@@ -108,9 +108,9 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:16px 4px}
 const $=id=>document.getElementById(id);
 const names=['GOBLIN KING','STONE GOLEM','DARK KNIGHT','FIRE DRAGON','DEMON LORD','ANCIENT TITAN','VOID EMPEROR'];
 const sprites=['👹','🗿','🛡️','🐉','😈','👾','🐲'];
-let state={reps:0,wins:0,level:1,maxHp:20,hp:20};
+let state={reps:0,wins:0,level:1,maxHp:100,hp:100};
 let stream=null,pose=null,active=false,phase='up',lastRep=0,frameBusy=false,raf=0,installPrompt=null;
-try{const saved=JSON.parse(localStorage.getItem('pushupBossSave'));if(saved&&saved.level&&saved.maxHp){state={...state,...saved};}}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem('pushupBossSave'));if(saved&&saved.level&&saved.maxHp){state={...state,...saved};if(state.level===1&&state.maxHp===20){state.maxHp=100;state.hp=100;}}}catch(e){}
 function damageFor(rep){return Math.pow(2,Math.floor(Math.max(0,rep-1)/8));}
 function log(msg){const el=$('log');const line=document.createElement('div');line.textContent='› '+msg;el.prepend(line);while(el.children.length>15)el.lastChild.remove();}
 function render(){
@@ -171,7 +171,7 @@ async function startCamera(){
 $('cameraBtn').addEventListener('click',startCamera);
 $('stopBtn').addEventListener('click',stopCamera);
 $('manualBtn').addEventListener('click',attack);
-$('resetBtn').addEventListener('click',async()=>{if(!confirm('เริ่มเกมใหม่และลบสถิติเดิมหรือไม่?'))return;await stopCamera();state={reps:0,wins:0,level:1,maxHp:20,hp:20};$('log').textContent='เริ่มการผจญภัยใหม่';$('notice').textContent='การผจญภัยเริ่มต้นแล้ว!';phase='up';render();});
+$('resetBtn').addEventListener('click',async()=>{if(!confirm('เริ่มเกมใหม่และลบสถิติเดิมหรือไม่?'))return;await stopCamera();state={reps:0,wins:0,level:1,maxHp:100,hp:100};$('log').textContent='เริ่มการผจญภัยใหม่';$('notice').textContent='การผจญภัยเริ่มต้นแล้ว!';phase='up';render();});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installBtn').classList.remove('hidden');});
 $('installBtn').addEventListener('click',async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installBtn').classList.add('hidden');});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
